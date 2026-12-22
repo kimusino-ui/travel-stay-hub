@@ -386,7 +386,7 @@
       if (activeFilter === "all") return true;
       if (activeFilter === "metro") return (item.theme_tags || []).includes("수도권");
       if (activeFilter === "sauna") return (item.theme_tags || []).some(t => t === "사우나" || t === "료칸");
-      if (activeFilter === "under50k") return Math.round((item.price_krw || 0) / Math.max(1, item.max_guests || 2)) <= 59999;
+      if (activeFilter === "under50k") return Math.round((item.price_krw || 0) / Math.max(1, item.price_guests || 2)) <= 59999;
       if (activeFilter === "group4") return (item.max_guests || 0) >= 4;
       return true;
     }
@@ -410,7 +410,7 @@
       }
 
       listEl.innerHTML = filtered.map(item => {
-        const perPerson = Math.round((item.price_krw || 0) / Math.max(1, item.max_guests || 2));
+        const perPerson = Math.round((item.price_krw || 0) / Math.max(1, item.price_guests || 2));
         const href = pickLink(item);
         const hasLink = /^https:\/\/link\.coupang\.com\//.test(href);
         const isWarn = item.status !== "예약 가능" || !hasLink;
