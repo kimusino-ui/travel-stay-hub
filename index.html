@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>숙소 번호 검색 카탈로그 | 여행·숙소 큐레이션</title>
+  <meta name="description" content="영상 속 번호로 바로 찾는 국내 사우나·료칸·호캉스 숙소 카탈로그" />
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --text: #1c1917;
+      --muted: #57534e;
+      --line: #e7e2da;
+      --accent: #9a3412;
+      --accent-soft: #fff7ed;
+      --accent-border: #fdba74;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --badge: #292524;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(28, 25, 23, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 상단 고정 공정위 고지 배너 (자동 스크롤 누락 방지) */
+    .ftc-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #1c1917;
+      color: #f5f5f4;
+      font-size: 12px;
+      text-align: center;
+      padding: 8px 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    header {
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* 초대형 번호 검색창 */
+    .search-box {
+      background: var(--surface);
+      border: 2px solid var(--text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 18px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .search-box input::placeholder {
+      color: #a8a29e;
+      font-weight: 500;
+      font-size: 15px;
+    }
+
+    .search-btn {
+      border: none;
+      background: var(--text);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* 원탭 필터 */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    /* 카드 리스트 */
+    .list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card.highlight {
+      border: 2.5px solid var(--accent);
+      box-shadow: 0 0 0 4px rgba(154, 52, 18, 0.14), var(--shadow);
+      transform: translateY(-2px);
+    }
+
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #e7e2da;
+      overflow: hidden;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .num-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(28, 25, 23, 0.92);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-badge.warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f5f2ed;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .price-box {
+      background: var(--accent-soft);
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .price-main {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .price-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .specs {
+      margin: 0 0 12px;
+      padding-left: 18px;
+      font-size: 14px;
+      color: #44403c;
+    }
+
+    .specs li { margin-bottom: 4px; }
+
+    .room-note {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      margin: 0 0 14px;
+    }
+
+    .cta-notice {
+      font-size: 11px;
+      color: var(--muted);
+      background: #f5f2ed;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .cta-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: var(--text);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .cta-btn.disabled {
+      background: #a8a29e;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="ftc-sticky">
+    이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+  </div>
+
+  <main class="wrap">
+    <header>
+      <span class="eyebrow">쿠팡트래블 숙소 전용 카탈로그</span>
+      <h1>영상 속 숙소 번호로 바로 찾기</h1>
+      <p class="subtitle">번호를 입력하면 해당 숙소로 바로 이동합니다. 가격·객실 구성은 조회일 기준이며 예약 전 반드시 확인해 주세요.</p>
+    </header>
+
+    <div class="search-box" role="search">
+      <input
+        id="searchInput"
+        type="text"
+        inputmode="search"
+        placeholder="영상 속 번호 입력 (예: 001)"
+        aria-label="숙소 번호 검색"
+      />
+      <button id="searchBtn" class="search-btn" type="button">찾기</button>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="chip active" data-filter="all" type="button">전체</button>
+      <button class="chip" data-filter="metro" type="button">수도권</button>
+      <button class="chip" data-filter="sauna" type="button">사우나·료칸</button>
+      <button class="chip" data-filter="under50k" type="button">1인 5만원대(조회일 기준)</button>
+      <button class="chip" data-filter="group4" type="button">최대 4인</button>
+    </div>
+
+    <section id="cardList" class="list" aria-live="polite"></section>
+
+    <footer>
+      <p>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      <p>표기된 가격과 옵션은 조회일 기준 참고 정보이며, 실제 예약 금액·구성 및 판매 여부는 예약 페이지에서 확인해 주세요.</p>
+    </footer>
+  </main>
+
+  <script>
+    const FTC_TEXT = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+    let allItems = [];
+    let activeFilter = "all";
+
+    function getChannel() {
+      const ch = new URLSearchParams(location.search).get("ch");
+      return ["yt", "ig", "th"].includes(ch) ? ch : "default";
+    }
+
+    function pickLink(item) {
+      const ch = getChannel();
+      const map = item.links_by_channel || {};
+      return map[ch] || map.default || "";
+    }
+
+    function matchFilter(item) {
+      if (activeFilter === "all") return true;
+      if (activeFilter === "metro") return (item.theme_tags || []).includes("수도권");
+      if (activeFilter === "sauna") return (item.theme_tags || []).some(t => t === "사우나" || t === "료칸");
+      if (activeFilter === "under50k") return Math.round((item.price_krw || 0) / Math.max(1, item.max_guests || 2)) <= 59999;
+      if (activeFilter === "group4") return (item.max_guests || 0) >= 4;
+      return true;
+    }
+
+    function render(query = "", shouldScroll = false) {
+      const listEl = document.getElementById("cardList");
+      const q = query.trim().toLowerCase().replace("#", "");
+      const digits = q.replace(/[^0-9]/g, "");
+
+      const filtered = allItems.filter(item => {
+        if (!matchFilter(item)) return false;
+        if (!q) return true;
+        const idMatch = item.id.toLowerCase() === q || (digits && item.id === digits.padStart(3, "0"));
+        const textMatch = `${item.id} ${item.name} ${item.region_label || ""} ${(item.theme_tags || []).join(" ")}`.toLowerCase().includes(q);
+        return idMatch || textMatch;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty">검색 조건에 맞는 숙소가 없습니다. 번호(예: 001) 또는 필터를 다시 확인해 주세요.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const perPerson = Math.round((item.price_krw || 0) / Math.max(1, item.max_guests || 2));
+        const href = pickLink(item);
+        const hasLink = /^https:\/\/link\.coupang\.com\//.test(href);
+        const isWarn = item.status !== "예약 가능" || !hasLink;
+        const isExact = q && (item.id === q || (digits && item.id === digits.padStart(3, "0")));
+
+        return `
+          <article class="card ${isExact ? "highlight" : ""}" id="item-${item.id}">
+            <div class="thumb-wrap">
+              <img src="${item.image}" alt="[${item.id}] ${item.name}" loading="lazy" />
+              <span class="num-badge">[${item.id}]</span>
+              <span class="status-badge ${isWarn ? "warn" : ""}">${hasLink ? item.status : "링크 등록 준비 중"}</span>
+            </div>
+            <div class="card-body">
+              <div class="tags">
+                ${(item.theme_tags || []).map(t => `<span class="tag">#${t}</span>`).join("")}
+                <span class="tag">최대 ${item.max_guests}인</span>
+              </div>
+              <h2 class="card-title">${item.name}</h2>
+              <div class="price-box">
+                <div class="price-main">객실 ${(item.price_krw || 0).toLocaleString()}원 · 1인 참고값 ${perPerson.toLocaleString()}원</div>
+                <div class="price-sub">${item.price_date} 조회 기준 · ${item.price_note || ""}</div>
+              </div>
+              <ul class="specs">
+                ${(item.specs || []).map(s => `<li>${s}</li>`).join("")}
+              </ul>
+              ${item.room_note ? `<p class="room-note">${item.room_note}</p>` : ""}
+              <div class="cta-notice">${FTC_TEXT}</div>
+              ${hasLink
+                ? `<a class="cta-btn" href="${href}" target="_blank" rel="noopener noreferrer sponsored">쿠팡트래블에서 예약·가격 확인하기 →</a>`
+                : `<button class="cta-btn disabled" type="button" disabled>파트너스 단축링크 점검 후 오픈 예정</button>`
+              }
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      if (shouldScroll && filtered.length > 0) {
+        const target = document.getElementById(`item-${filtered[0].id}`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("products.json", { cache: "no-store" });
+        allItems = await res.json();
+      } catch (e) {
+        document.getElementById("cardList").innerHTML = `<div class="empty">데이터를 불러오지 못했습니다.</div>`;
+        return;
+      }
+
+      const params = new URLSearchParams(location.search);
+      const initId = params.get("id") || location.hash.replace("#", "");
+      const input = document.getElementById("searchInput");
+
+      if (initId) {
+        input.value = initId;
+        render(initId, true);
+      } else {
+        render("");
+      }
+
+      input.addEventListener("input", () => render(input.value, false));
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") render(input.value, true);
+      });
+      document.getElementById("searchBtn").addEventListener("click", () => render(input.value, true));
+
+      document.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          btn.classList.add("active");
+          activeFilter = btn.dataset.filter;
+          render(input.value, false);
+        });
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>

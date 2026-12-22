@@ -1,0 +1,29 @@
+[
+  {
+    "id": "001",
+    "name": "스테이 패스포트 사우나시티 료칸 수원 정자",
+    "region_code": "SUWON",
+    "region_label": "수원",
+    "theme_tags": ["사우나", "료칸", "수도권"],
+    "max_guests": 4,
+    "price_krw": 81138,
+    "price_date": "2026-12-22",
+    "price_note": "최저가 객실(디럭스 마사지) 평일 와우회원가 · 1박 2인 1실 · 세금/봉사료 포함 (투숙일별 변동 가능)",
+    "room_note": "※ 일부 객실 타입 한정 구성 (최저가 '디럭스 마사지' 사진에는 온탕·냉탕·사우나 미확인 — 예약 전 객실별 옵션 반드시 확인)",
+    "specs": [
+      "일부 객실: 온탕(40°C) · 냉탕(16°C) · 고재 건식 사우나 (타입별 상이)",
+      "체크인 16:00 ~ / 체크아웃 ~ 12:00 (낮 12시 퇴실)",
+      "그랜드 사우나 스위트(최대 4인) 와우가 216,432원 (2026-12-22 조회 기준)"
+    ],
+    "image": "images/001.jpg",
+    "links_by_channel": {
+      "default": "https://link.coupang.com/a/jGYQL0OcLI",
+      "yt": "https://link.coupang.com/a/jGYQL0OcLI",
+      "ig": "https://link.coupang.com/a/jGYQL0OcLI",
+      "th": "https://link.coupang.com/a/jGYQL0OcLI"
+    },
+    "status": "예약 가능",
+    "fallback_id": null,
+    "registered_at": "2026-12-22"
+  }
+]
